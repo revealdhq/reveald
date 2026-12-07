@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REVEALD · Quantum exposure scanner</title>
+<meta name="description" content="Paste an EVM address. REVEALD rebuilds the public key from a signature the address already published, checks it against the address, and scores the exposure.">
+<meta name="theme-color" content="#121315">
+<meta property="og:title" content="REVEALD · Your key is already public">
+<meta property="og:description" content="Paste an address. See the public key it published, rebuilt from its own signature.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="REVEALD: an address, and under it the last 40 characters of its key's hash, matching in amber.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121315'/%3E%3Crect x='6' y='6' width='9' height='9' fill='%235d6168'/%3E%3Crect x='17' y='6' width='9' height='9' fill='%23e7e8ea'/%3E%3Crect x='6' y='17' width='9' height='9' fill='%235d6168'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%235d6168'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="site-config.js"></script>
+<script src="i18n.js"></script>
+<script src="i18n-static.js"></script>
+<script src="site.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#scan">Skip to the scanner</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="#scan" aria-label="REVEALD, back to the scanner">
+      <span class="mark-glyph" aria-hidden="true"><i></i><i class="hot"></i><i></i><i></i></span>
+      <span class="mark-word" data-noi18n>REVEALD</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#scan">Scanner</a>
+      <a href="#proof">Proof</a>
+      <a href="#exhibits">Exhibits</a>
+      <a href="#boards">Boards</a>
+      <a href="#limits">Limits</a>
+      <a href="#token">Registry</a>
+      <a href="docs.html">Docs</a>
+    </nav>
+    <div class="top-right">
+      <nav class="soc" id="socLinks" aria-label="REVEALD elsewhere" hidden>
+        <a id="soc-x" href="#" target="_blank" rel="noopener noreferrer" aria-label="REVEALD on X" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a>
+        <a id="soc-github" href="#" target="_blank" rel="noopener noreferrer" aria-label="REVEALD on GitHub" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></a>
+        <a id="soc-telegram" href="#" target="_blank" rel="noopener noreferrer" aria-label="REVEALD on Telegram" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.8 14.2l-.4 4.1-1.6-5 9.9-6.3-7.9 7.2Z"/></svg></a>
+      </nav>
+      <div class="lang" id="langBox">
+        <button class="lang-btn" type="button" id="langBtn" aria-haspopup="dialog" aria-controls="langDialog" aria-label="Language"><span id="langCur" data-noi18n>EN</span></button>
+      </div>
+      <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+    </div>
+  </div>
+</header>
+
+<dialog class="lang-dialog" id="langDialog" aria-labelledby="langTitle">
+  <div class="ld-head">
+    <p class="ld-k" id="langTitle">Language</p>
+    <button type="button" class="ld-x" id="langClose" aria-label="Close">×</button>
+  </div>
+  <div class="ld-list" id="langList" role="group" aria-labelledby="langTitle">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true" data-noi18n><b>English</b><span>EN</span></button>
+    <button type="button" data-lang="ko" lang="ko" aria-pressed="false" data-noi18n><b>한국어</b><span>KO · Korean</span></button>
+    <button type="button" data-lang="ja" lang="ja" aria-pressed="false" data-noi18n><b>日本語</b><span>JA · Japanese</span></button>
+    <button type="button" data-lang="hk" lang="zh-Hant-HK" aria-pressed="false" data-noi18n><b>繁體中文</b><span>HK · Hong Kong</span></button>
+  </div>
+  <p class="ld-note">Facts, numbers, addresses and the score are identical in every language.</p>
+</dialog>
+
+<div class="site-notice" id="siteNotice" role="status" hidden><p data-dyn></p></div>
+
+<div class="drawer" id="mobileDrawer" hidden>
+  <nav class="drawer-links" aria-label="Mobile sections">
+    <a href="#scan"><span>Scanner</span><span class="dn" data-noi18n>00</span></a>
+    <a href="#proof"><span>Four-step proof</span><span class="dn" data-noi18n>01</span></a>
+    <a href="#exhibits"><span>Verification exhibits</span><span class="dn" data-noi18n>02</span></a>
+    <a href="#boards"><span>Exposure boards</span><span class="dn" data-noi18n>03</span></a>
+    <a href="#limits"><span>Written limits</span><span class="dn" data-noi18n>04</span></a>
+    <a href="#token"><span>Token &amp; contracts</span><span class="dn" data-noi18n>05</span></a>
+    <a href="docs.html"><span>Docs</span><span class="dn" data-noi18n>DOC</span></a>
+  </nav>
+  <div class="drawer-foot">
+    <span>Paste only · no wallet connect</span>
+    <button class="btn btn-line" type="button" id="drawerMotionBtn" data-dyn>Motion: full</button>
+  </div>
+</div>
+
+<aside class="rail" id="sectionRail" aria-label="Page sections">
+  <a href="#scan" data-rail="scan" aria-current="true" title="Scanner" aria-label="Scanner"><i></i></a>
+  <a href="#proof" data-rail="proof" title="Four-step proof" aria-label="Four-step proof"><i></i></a>
+  <a href="#exhibits" data-rail="exhibits" title="Verification exhibits" aria-label="Verification exhibits"><i></i></a>
+  <a href="#boards" data-rail="boards" title="Exposure boards" aria-label="Exposure boards"><i></i></a>
+  <a href="#limits" data-rail="limits" title="Written limits" aria-label="Written limits"><i></i></a>
+  <a href="#token" data-rail="token" title="Token and contracts" aria-label="Token and contracts"><i></i></a>
+  <span class="rail-lbl" id="railLabel" data-dyn>SCAN</span>
+</aside>
+
+<main>
+<!-- ===================== BAND 0 · THE BENCH (#scan) ===================== -->
+<section class="scan" id="scan" aria-labelledby="scanH">
+ <div class="hero">
+  <!-- HERO SCENE (RunMoth-style dot scene, REVEALD concept): a public key under a quantum sky.
+       The key's teeth, the rising hex and the chain tiles come from the visitor's scan only. -->
+  <div class="hero-scene" id="heroScene" data-scene="hero-scene">
+    <canvas class="hs-cv" id="cvHero" aria-hidden="true"></canvas>
+    <div class="hs-sky" id="hsSky">
+      <div class="hs-tiles" id="hsTiles" aria-hidden="true" data-dyn></div>
+      <p class="hs-note hs-n-orb" id="hsNoteOrb" aria-hidden="true" data-dyn></p>
+      <p class="hs-note hs-n-key" id="hsNoteKey" aria-hidden="true" data-dyn></p>
+      <p class="hs-note hs-n-bits" id="hsNoteBits" aria-hidden="true" data-dyn></p>
+      <button class="hs-pause" type="button" id="heroPause" aria-pressed="false" data-dyn>Pause scene</button>
+    </div>
+  </div>
+  <!-- FOREGROUND over the scene: an empty world zone (the key shows through), the controls, the square bench -->
+  <div class="hero-in">
+      <div class="hero-world" id="heroWorld" aria-hidden="true"></div>
+      <div class="hero-ctrl">
+        <label class="paste-label" for="addr" id="scanH">Paste an address. See the key it already published.</label>
+        <form class="paste" id="pasteForm" novalidate autocomplete="off">
+          <div class="paste-row">
+            <input class="paste-input" id="addr" name="addr" type="text" inputmode="text" spellcheck="false"
+                   placeholder="0x… paste any EVM address" aria-describedby="rule addrErr" maxlength="66">
+            <button class="btn btn-ink" type="submit" id="scanBtn">Scan</button>
+          </div>
+          <div class="paste-meta">
+            <p class="rule" id="rule">REVEALD reads your key. It never asks for your signature.</p>
+            <div class="paste-actions">
+              <button class="btn btn-line" type="button" id="sampleBtn">Try a sample</button>
+            </div>
+          </div>
+          <p class="field-err" id="addrErr" role="alert" hidden data-dyn></p>
+          <p class="status mono" id="status" aria-live="polite" data-dyn></p>
+        </form>
+
+        <div class="hero-ask" id="heroAskBox">
+          <form id="heroAskForm" novalidate autocomplete="off">
+            <div class="ask-head-inline">
+              <label class="ask-k" for="heroAskInput" id="heroAskLabel" data-dyn>Ask REVEALD · method &amp; score</label>
+              <p class="ask-sub">Answers from scan facts and Docs only. Never paste secrets.</p>
+            </div>
+            <div class="ask-row">
+              <input class="ask-input" id="heroAskInput" name="question" type="text" maxlength="400"
+                     placeholder="Ask how recovery works, what exposed means, or how the score adds up…">
+              <button class="btn btn-line" type="submit" id="heroAskBtn">Ask</button>
+            </div>
+            <div class="ask-chips" id="heroAskChips" aria-label="Quick method questions" data-dyn></div>
+            <div class="ask-out" id="heroAskOut" aria-live="polite" hidden>
+              <div class="ask-out-top">
+                <p class="ask-q" id="heroAskQ" data-dyn></p>
+                <button class="ask-clear" type="button" id="heroAskClear" aria-label="Clear answer">Clear ×</button>
+              </div>
+              <p class="ask-a" id="heroAskA" data-dyn></p>
+              <div class="ask-foot">
+                <span>Grounded only in scan facts and Docs.</span>
+                <a href="docs.html">Read full Docs</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- THE BENCH (hero, right of the controls): numbered 128-hex layout, living sweep until a real scan lands -->
+      <div class="bench hs-bench" id="bench">
+        <div class="bench-head">
+          <span class="bench-t">secp256k1 bench</span>
+          <span class="bench-state" id="benchState" data-dyn>masked · awaiting scan</span>
+          <button class="bench-pause" type="button" id="sweepBtn" aria-pressed="false" data-dyn>Pause sweep</button>
+        </div>
+        <div class="bench-frame" id="benchFrame" data-scene="bench" aria-hidden="true">
+          <div class="bench-cols" id="benchCols"></div>
+          <div class="bench-rows" id="benchRows"></div>
+        </div>
+        <p class="sr" id="benchSr" aria-live="polite" data-dyn></p>
+        <div class="bench-foot">
+          <span><b>X</b> bytes 00–31</span>
+          <span><b>Y</b> bytes 32–63</span>
+          <span id="benchFootR" data-dyn>128 hex · 0 resolved</span>
+        </div>
+      </div>
+  </div>
+ </div>
+
+  <div class="shell-rail">
+    <!-- Tessyn bottom-edge spec strip: language-invariant facts of the instrument -->
+    <dl class="spec5">
+      <div><dt>Curve</dt><dd data-noi18n>secp256k1</dd></div>
+      <div><dt>Address check</dt><dd>last 20 bytes of keccak-256</dd></div>
+      <div><dt>Chains read</dt><dd>7 EVM · 3 key recovery</dd></div>
+      <div><dt>Signatures requested</dt><dd data-noi18n>0</dd></div>
+      <div><dt>Stored</dt><dd>nothing</dd></div>
+    </dl>
+
+    <!-- PROOF STAGE: the animated derivation (bench now lives in the hero, under the key) -->
+    <div class="bench-row">
+    <div class="stage" id="stage">
+      <div class="stage-head">
+        <p class="stage-label mono" id="stageLabel" data-dyn>bench ready · masked</p>
+        <p class="stage-meta mono" id="stageMeta" data-dyn>paste an address or click Try a sample</p>
+      </div>
+      <div class="grid" id="grid" aria-hidden="true"></div>
+      <p class="sr" id="keyText" aria-live="polite" data-dyn></p>
+      <div class="fold" id="fold">
+        <p class="row-k mono">keccak-256 of the key (64 hex)</p>
+        <div class="hash" id="hash" aria-hidden="true"></div>
+      </div>
+      <div class="match" id="match">
+        <div class="match-line">
+          <p class="row-k mono">address pasted (40 hex)</p>
+          <div class="addr-row" id="addrRow" aria-hidden="true"></div>
+        </div>
+        <div class="match-line">
+          <p class="row-k mono">last 40 of keccak-256 (match in amber)</p>
+          <div class="addr-row derived" id="derivedRow" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="ghosts" id="ghosts" aria-hidden="true"></div>
+      <div class="stage-foot">
+        <p class="verdict mono" id="verdict" aria-live="polite" data-dyn></p>
+        <button class="btn-text mono" type="button" id="copyKey" hidden data-dyn>Copy rebuilt key</button>
+      </div>
+      <!-- Check it without us: shareable link, raw JSON, the explorer pages for the same facts -->
+      <div class="res-act" id="resAct" hidden>
+        <span class="res-act-k">Check it without us</span>
+        <button class="btn-text mono" type="button" id="actLink" data-dyn>Copy link to this scan</button>
+        <button class="btn-text mono" type="button" id="actJson" data-dyn>Download result JSON</button>
+        <a class="btn-text mono" id="actTx" href="#" target="_blank" rel="noopener noreferrer" hidden data-dyn>Signed tx on explorer ↗</a>
+        <a class="btn-text mono" id="actAddr" href="#" target="_blank" rel="noopener noreferrer" hidden data-dyn>Address on Etherscan ↗</a>
+      </div>
+    </div>
+    </div>
+
+    <div class="result" id="result">
+      <div class="score">
+        <p class="score-k mono">Exposure score</p>
+        <div class="score-line">
+          <p class="score-n" aria-live="polite"><span id="scoreN" data-dyn>··</span><span class="score-of" data-noi18n>/100</span></p>
+          <div class="score-ring-mini" aria-hidden="true"><canvas class="dots" id="cvRingMini"></canvas></div>
+        </div>
+        <p class="score-note">Exposure, not a break.</p>
+        <div class="score-bar" id="scoreBar" aria-hidden="true"></div>
+        <p class="score-bar-k mono" id="scoreBarCap" data-dyn>40 key + 25 value + 15 time + 10 reach + 10 controls</p>
+        <p class="tag-sim" id="simTag" hidden data-dyn></p>
+      </div>
+      <dl class="facts" id="facts" data-dyn></dl>
+    </div>
+
+    <div class="explain" id="explain" aria-labelledby="explainH">
+      <div class="explain-head">
+        <h2 class="h-small" id="explainH">Step-by-step readout</h2>
+        <p class="disclose mono">Every line below restates the facts above, one step per line. Nothing is added, guessed or softened.</p>
+      </div>
+      <ol class="log mono" id="log" aria-live="polite" data-dyn></ol>
+
+      <div class="ask-door2" id="askBox">
+        <form class="ask-form-grid" id="askForm" novalidate autocomplete="off">
+          <div class="ask-door2-meta">
+            <label class="ask-k" for="askInput" id="askLabel" data-dyn>Ask about this result</label>
+            <p class="ask-note mono" id="askNote">Carries the scan facts above as context. Never paste a seed phrase or private key.</p>
+          </div>
+          <div class="ask-field">
+            <div class="ask-row">
+              <input class="ask-input" id="askInput" name="question" type="text" maxlength="400"
+                     placeholder="Ask about this score, the chains checked, or the method…"
+                     aria-describedby="askNote">
+              <button class="btn btn-line" type="submit" id="askBtn">Ask</button>
+            </div>
+            <div class="ask-chips" id="askChips" aria-label="Contextual questions" data-dyn></div>
+            <div class="ask-out" id="askOut" aria-live="polite" hidden>
+              <div class="ask-out-top">
+                <p class="ask-q" id="askQ" data-dyn></p>
+                <button class="ask-clear" type="button" id="askClear" aria-label="Clear answer">Clear ×</button>
+              </div>
+              <p class="ask-a" id="askA" data-dyn></p>
+              <div class="ask-foot">
+                <span>Grounded only in scan facts and Docs.</span>
+                <a href="docs.html">Read full Docs</a>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BAND 1 · 7-CHAIN REACH TELEMETRY STRIP ===================== -->
+<section class="chain-band" aria-label="Chains checked">
+  <div class="shell-rail">
+    <div class="chain-band-top">
+      <p class="chain-band-k">7 EVM chains checked · 3 with full key recovery · 4 nonce reach</p>
+      <p class="tag-sim" id="chainBandTag" data-dyn>IDLE · paste an address to query live</p>
+    </div>
+    <div class="chain-strip" id="chainStrip" data-scene="chain-strip" data-dyn></div>
+  </div>
+</section>
+
+<!-- ===================== BAND 2 · THE FOUR-STEP PROOF (#proof) ===================== -->
+<section class="proof-band" id="proof" aria-labelledby="proofH">
+  <div class="proof-sticky shell-rail" data-scene="proof-scrub">
+    <div class="proof-top-l">
+      <p class="idx-chip"><b data-noi18n>01</b><span>The derivation</span></p>
+      <h2 class="proof-h" id="proofH">One signature.<br>Four steps to the key.</h2>
+    </div>
+    <div class="proof-top-r">
+      <p class="tag-sim src-chip" id="proofSourceTag" data-dyn>masked · awaiting scan</p>
+      <p class="proof-hint mono">Scroll or pick a step to inspect each transformation.</p>
+    </div>
+
+    <ol class="proof-steps" id="proofSteps">
+      <li class="proof-step on" data-step="0">
+        <button class="proof-step-btn" type="button" aria-pressed="true">
+          <span class="proof-step-k"><b data-noi18n>01</b><span>signature (r, s, v)</span></span>
+          <h3>Find one transaction the address signed.</h3>
+          <p>Sending any EVM transaction requires a secp256k1 signature. Its values r, s and v sit on-chain forever next to the transaction.</p>
+        </button>
+      </li>
+      <li class="proof-step" data-step="1">
+        <button class="proof-step-btn" type="button" aria-pressed="false">
+          <span class="proof-step-k"><b data-noi18n>02</b><span>secp256k1 recovery</span></span>
+          <h3>Rebuild the 64-byte public key X‖Y.</h3>
+          <p>Rebuilding the signed digest z and solving Q = r⁻¹(s·R − z·G) yields the exact 128-hex public key point, in your browser.</p>
+        </button>
+      </li>
+      <li class="proof-step" data-step="2">
+        <button class="proof-step-btn" type="button" aria-pressed="false">
+          <span class="proof-step-k"><b data-noi18n>03</b><span>keccak-256 fold</span></span>
+          <h3>Hash the key and take its last 20 bytes.</h3>
+          <p>An EVM address is the last 40 hex characters of keccak-256(X‖Y). Every character must match the pasted address, or we claim nothing.</p>
+        </button>
+      </li>
+      <li class="proof-step" data-step="3">
+        <button class="proof-step-btn" type="button" aria-pressed="false">
+          <span class="proof-step-k"><b data-noi18n>04</b><span>printed score</span></span>
+          <h3>Score only the facts on screen.</h3>
+          <p>40 for a public key, up to 25 for ETH value, up to 15 for time exposed, up to 10 for reach, 10 for contract control (0 in this version).</p>
+        </button>
+      </li>
+    </ol>
+
+    <div class="proof-frame" aria-live="polite">
+      <div class="proof-frame-bar">
+        <strong id="proofStepTitle" data-dyn>01 · SIGNATURE r‖s</strong>
+        <span id="proofStepMeta" data-dyn>awaiting scan</span>
+      </div>
+      <div class="proof-canvas" id="proofCanvas" data-dyn></div>
+      <div class="proof-frame-foot">
+        <span class="proof-badge" id="proofStepTag" data-dyn>STEP 1 / 4</span>
+        <span id="proofStepNote">Every byte shown is real chain data, computed in-browser.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BAND 3 · VERIFICATION EXHIBITS (#exhibits) ===================== -->
+<section class="band ex-band" id="exhibits" aria-labelledby="exhibitsH">
+  <div class="shell-rail">
+    <div class="band-head">
+      <p class="idx-chip"><b data-noi18n>02</b><span>The exhibits</span></p>
+      <h2 class="h-sec" id="exhibitsH">Every picture here is your scan.</h2>
+      <p class="band-sub">Seven exhibits, one dot engine. Each dot is a bit, a month, a point or a block read from the scan above. Nothing is drawn until a scan gives it data.</p>
+    </div>
+
+    <div class="ex-src">
+      <dl class="ex-src-dl">
+        <div><dt>Source</dt><dd class="src-chip" id="exSource" data-dyn>masked · awaiting scan</dd></div>
+        <div><dt>Address</dt><dd class="mono" id="exAddr" data-dyn>·</dd></div>
+        <div><dt>Transaction</dt><dd class="mono" id="exTx" data-dyn>·</dd></div>
+        <div><dt>Read</dt><dd class="mono" id="exRead" data-dyn>·</dd></div>
+      </dl>
+      <div class="ex-src-act" id="exFillBox">
+        <button class="btn btn-line" type="button" id="exFill">Fill every exhibit with the sample</button>
+        <a class="btn-text mono" href="#scan">or scan your own address</a>
+      </div>
+    </div>
+
+    <div class="ex-grid">
+      <!-- E.01 KEY PORTRAIT -->
+      <article class="xb xb-7" id="xbPortrait" data-scene="ex-portrait">
+        <header class="xb-head"><span class="xb-no" data-noi18n>E.01</span><span class="xb-t">key portrait · 512 bits of X‖Y</span><span class="xb-st" data-dyn>masked</span><button class="xb-pause" type="button" data-pause="obj-cutter" aria-pressed="false" data-dyn>Pause</button></header>
+        <!-- OBJECT SCENE: the key cutter. 16 teeth cut from the first 16 bytes of X -->
+        <div class="xb-obj" id="objCutter">
+          <canvas class="obj-cv" id="cvCutter" aria-hidden="true"></canvas>
+          <p class="obj-cap" id="capCutter" aria-live="polite" data-dyn></p>
+        </div>
+        <div class="xb-vis xb-vis-portrait">
+          <div class="pt-axis" aria-hidden="true">
+            <span><b>X</b> 00</span><span data-noi18n>08</span><span data-noi18n>16</span><span data-noi18n>24</span>
+            <span><b>Y</b> 32</span><span data-noi18n>40</span><span data-noi18n>48</span><span data-noi18n>56</span>
+          </div>
+          <canvas class="dots" id="cvPortrait" aria-hidden="true"></canvas>
+        </div>
+        <div class="xb-body">
+          <div class="exhibit-chips"><span class="echip key" id="chipPortrait" data-dyn>0 / 512 bits</span><span class="echip">1 dot = 1 bit</span><span class="echip">rows = 4 bytes</span></div>
+          <h3>The key, drawn bit by bit.</h3>
+          <p>The 64-byte public key rebuilt from the signature, one dot per bit: lit for 1, dark for 0. X fills the top eight rows, Y the bottom eight. No two keys draw the same portrait.</p>
+          <dl class="xb-dl" id="dlPortrait" data-dyn></dl>
+        </div>
+      </article>
+
+      <!-- E.02 MATCH TAIL -->
+      <article class="xb xb-5" id="xbMatch" data-scene="ex-match">
+        <header class="xb-head"><span class="xb-no" data-noi18n>E.02</span><span class="xb-t">match · keccak-256 tail vs address</span><span class="xb-st" data-dyn>masked</span><button class="xb-pause" type="button" data-pause="obj-vault" aria-pressed="false" data-dyn>Pause</button></header>
+        <!-- OBJECT SCENE: the vault. 40 pins = the 40 address characters; amber only where the hash agrees; 40/40 opens the door -->
+        <div class="xb-obj" id="objVault">
+          <canvas class="obj-cv" id="cvVault" aria-hidden="true"></canvas>
+          <p class="obj-cap" id="capVault" aria-live="polite" data-dyn></p>
+        </div>
+        <div class="xb-vis xb-vis-match">
+          <p class="mt-k">keccak-256(X‖Y) · 64 hex · 4 bits per column</p>
+          <canvas class="dots" id="cvHash" aria-hidden="true"></canvas>
+          <p class="mt-k">address pasted · 40 hex, aligned under the last 40</p>
+          <canvas class="dots" id="cvAddr" aria-hidden="true"></canvas>
+          <div class="mt-scale" aria-hidden="true"><span data-noi18n>0</span><span data-noi18n>24</span><span data-noi18n>64</span></div>
+        </div>
+        <div class="xb-body">
+          <div class="exhibit-chips"><span class="echip key" id="chipMatch" data-dyn>0 / 40 match</span><span class="echip">amber = matched</span></div>
+          <h3>The same bits, twice.</h3>
+          <p>The last 40 hex of the key's hash, stacked over the address you pasted. Amber appears only where the two agree, column by column.</p>
+          <dl class="xb-dl" id="dlMatch" data-dyn></dl>
+        </div>
+      </article>
+
+      <!-- E.03 EXPOSURE TIMELINE -->
+      <article class="xb xb-4" id="xbTime" data-scene="ex-time">
+        <header class="xb-head"><span class="xb-no" data-noi18n>E.03</span><span class="xb-t">exposure timeline · 1 dot = 1 month</span><span class="xb-st" data-dyn>masked</span><button class="xb-pause" type="button" data-pause="obj-glass" aria-pressed="false" data-dyn>Pause</button></header>
+        <!-- OBJECT SCENE: the hourglass. 1 grain = 1 month since the first signature; 12 grains per row = 1 year -->
+        <div class="xb-obj" id="objGlass">
+          <canvas class="obj-cv" id="cvGlass" aria-hidden="true"></canvas>
+          <p class="obj-cap" id="capGlass" aria-live="polite" data-dyn></p>
+        </div>
+        <div class="xb-vis xb-vis-time">
+          <div class="tl-wrap">
+            <div class="tl-years" id="tlYears" aria-hidden="true" data-dyn></div>
+            <canvas class="dots" id="cvTime" aria-hidden="true"></canvas>
+          </div>
+          <div class="tl-months" aria-hidden="true" data-noi18n><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span></div>
+        </div>
+        <div class="xb-body">
+          <div class="exhibit-chips"><span class="echip key" id="chipTime" data-dyn>0 months</span><span class="echip">cap at 60 months</span></div>
+          <h3>How long the key has been public.</h3>
+          <p>From the first signed transaction to the day of the scan. Bright dots earn time points; dim dots after month 60 are still exposed but the 15-point cap is reached.</p>
+          <dl class="xb-dl" id="dlTime" data-dyn></dl>
+        </div>
+      </article>
+
+      <!-- E.04 SCORE RING -->
+      <article class="xb xb-4" id="xbRing" data-scene="ex-ring">
+        <header class="xb-head"><span class="xb-no" data-noi18n>E.04</span><span class="xb-t">score ring · 100 dots, 1 dot = 1 point</span><span class="xb-st" data-dyn>masked</span><button class="xb-pause" type="button" data-pause="obj-meter" aria-pressed="false" data-dyn>Pause</button></header>
+        <!-- OBJECT SCENE: the meter. 100 tick cubes = 100 points; the five parts light in order, the needle stops at the printed score -->
+        <div class="xb-obj" id="objMeter">
+          <canvas class="obj-cv" id="cvMeter" aria-hidden="true"></canvas>
+          <p class="obj-cap" id="capMeter" aria-live="polite" data-dyn></p>
+        </div>
+        <div class="xb-vis xb-vis-ring">
+          <div class="ring-wrap">
+            <canvas class="dots" id="cvRing" aria-hidden="true"></canvas>
+            <p class="ring-n"><span id="ringN" data-dyn>··</span><small data-noi18n>/100</small></p>
+          </div>
+        </div>
+        <div class="xb-body">
+          <div class="exhibit-chips"><span class="echip key" id="chipRing" data-dyn>· + · + · + · + · = ·</span></div>
+          <h3>Points, counted out.</h3>
+          <p>Each of the five printed parts fills its own arc, in order: key, value, time, reach, controls. The ring holds exactly the score above, never more.</p>
+          <dl class="xb-dl" id="dlRing" data-dyn></dl>
+        </div>
+      </article>
+
+      <!-- E.05 REACH -->
+      <article class="xb xb-4" id="xbReach" data-scene="ex-reach">
+        <header class="xb-head"><span class="xb-no" data-noi18n>E.05</span><span class="xb-t">reach · 7 chains, transactions sent</span><span class="xb-st" data-dyn>masked</span><button class="xb-pause" type="button" data-pause="obj-pipes" aria-pressed="false" data-dyn>Pause</button></header>
+        <!-- OBJECT SCENE: the pipes. One key at the top, 7 chain stations below; packets flow only where transactions were sent -->
+        <div class="xb-obj" id="objPipes">
+          <canvas class="obj-cv" id="cvPipes" aria-hidden="true"></canvas>
+          <p class="obj-cap" id="capPipes" aria-live="polite" data-dyn></p>
+        </div>
+        <div class="xb-vis xb-vis-reach">
+          <ul class="rc-list" id="rcList" data-dyn></ul>
+          <p class="rc-scale">12 dots = 10,000 sent · log scale · exact count on the right</p>
+        </div>
+        <div class="xb-body">
+          <div class="exhibit-chips"><span class="echip key" id="chipReach" data-dyn>0 of 7 signed</span><span class="echip">2 points per chain</span></div>
+          <h3>Same key, every chain it signed on.</h3>
+          <p>A secp256k1 key is the same on every EVM network. Any chain with a transaction sent carries the same public key.</p>
+          <dl class="xb-dl" id="dlReach" data-dyn></dl>
+        </div>
+      </article>
+
+      <!-- E.06 BISECT -->
+      <article class="xb xb-6" id="xbBisect" data-scene="ex-bisect">
+        <header class="xb-head"><span class="xb-no" data-noi18n>E.06</span><span class="xb-t">archive bisect · first signed block</span><span class="xb-st" data-dyn>masked</span><button class="xb-pause" type="button" data-pause="obj-claw" aria-pressed="false" data-dyn>Pause</button></header>
+        <!-- OBJECT SCENE: the claw. 24 blocks of the chain; the claw probes the middle of the range, halves it,
+             and lifts the first block where the nonce rose above zero (block numbers from the scan) -->
+        <div class="xb-obj" id="objClaw">
+          <canvas class="obj-cv" id="cvClaw" aria-hidden="true"></canvas>
+          <p class="obj-cap" id="capClaw" aria-live="polite" data-dyn></p>
+        </div>
+        <div class="xb-vis xb-vis-bisect">
+          <ol class="bs-log mono" id="bsLog" data-dyn></ol>
+        </div>
+        <div class="xb-body">
+          <div class="exhibit-chips"><span class="echip key" id="chipBisect" data-dyn>block ·</span><span class="echip" data-noi18n>eth_getTransactionCount</span><span class="echip">O(log N)</span></div>
+          <h3>Halving the chain to the first signature.</h3>
+          <p>When an explorer list falls short, REVEALD asks an archive node for the transaction count at a block, halves the range, and repeats until the first block where it rose above zero.</p>
+        </div>
+      </article>
+
+      <!-- E.07 BOUNDARY -->
+      <article class="xb xb-6" id="xbBoundary" data-scene="ex-boundary">
+        <header class="xb-head"><span class="xb-no" data-noi18n>E.07</span><span class="xb-t">trust boundary · zero signatures</span><span class="xb-st xb-rule">rule, not scan data</span><button class="xb-pause" type="button" data-pause="obj-gate" aria-pressed="false" data-dyn>Pause</button></header>
+        <!-- OBJECT SCENE: the gate. A public 0x address crosses; a signature and a private key are turned back at the line -->
+        <div class="xb-obj" id="objGate">
+          <canvas class="obj-cv" id="cvGate" aria-hidden="true"></canvas>
+          <p class="obj-cap" id="capGate" data-dyn></p>
+        </div>
+        <div class="xb-vis xb-vis-seq">
+          <div class="seq" id="seqMain" data-dyn></div>
+        </div>
+        <div class="xb-body">
+          <div class="exhibit-chips"><span class="echip key">0 signatures</span><span class="echip">paste-only</span><span class="echip">no connect wallet</span></div>
+          <h3>Your wallet never talks to REVEALD.</h3>
+          <p>Signing a login message reveals the very key a scanner claims to inspect. Only a public 0x address crosses the line; everything else is public chain data.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BAND 4 · EXPOSURE BOARDS (#boards) ===================== -->
+<section class="band" id="boards" aria-labelledby="boardsH">
+  <div class="shell-rail">
+    <div class="band-head">
+      <p class="idx-chip"><b data-noi18n>03</b><span>Exposure ledger</span></p>
+      <h2 class="h-sec" id="boardsH">Who holds the keys.</h2>
+      <p class="band-sub">Contracts first: a contract has no key of its own, but someone can change it, and that someone signs with a key. Then large and public wallets. Expand any row to inspect its facts.</p>
+    </div>
+
+    <div class="board" id="boardContracts" aria-label="Contracts board">
+      <div class="board-cap">
+        <h3 class="h-board">Contracts</h3>
+        <p class="tag-sim">SIMULATION · sample rows until launch</p>
+      </div>
+      <dl class="board-sum" id="sumContracts" data-dyn></dl>
+      <div class="b-head" aria-hidden="true">
+        <span>Contract</span><span>Who can change it</span><span>Key status</span><span>Public since</span><span class="r">Score</span>
+      </div>
+      <ul class="b-rows" id="rowsContracts" data-dyn></ul>
+    </div>
+
+    <div class="board" id="boardWallets" aria-label="Large and public wallets board">
+      <div class="board-cap">
+        <h3 class="h-board">Large and public wallets</h3>
+        <p class="tag-sim">SIMULATION · sample rows until launch</p>
+      </div>
+      <dl class="board-sum" id="sumWallets" data-dyn></dl>
+      <div class="b-head" aria-hidden="true">
+        <span>Wallet</span><span>Known as</span><span>Key status</span><span>Public since</span><span class="r">Score</span>
+      </div>
+      <ul class="b-rows" id="rowsWallets" data-dyn></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BAND 5 · WRITTEN LIMITS (#limits) ===================== -->
+<section class="band" id="limits" aria-labelledby="limitsH">
+  <div class="shell-rail">
+    <div class="limits-grid">
+      <div class="limits-lead">
+        <p class="idx-chip"><b data-noi18n>04</b><span>Written limits</span></p>
+        <h2 class="h-sec" id="limitsH">What this cannot tell you.</h2>
+        <p>Every score on this page comes only from public chain data and a printed formula. Where the data stops, REVEALD states the limit plainly instead of guessing.</p>
+        <a class="btn btn-line" href="docs.html">Read the full method in Docs</a>
+      </div>
+
+      <dl class="facts facts-static">
+        <div>
+          <dt>“No signature found”</dt>
+          <dd>Means none on the 7 chains we checked. Signing an off-chain message, a permit or a login also reveals the public key, and those leave no transaction to find.</dd>
+        </div>
+        <div>
+          <dt>“Exposed” ≠ hacked</dt>
+          <dd>Means the public key is published on-chain. No computer today can turn a public key into its private key. Exposure is what would be at risk if a large fault-tolerant quantum computer ever existed.</dd>
+        </div>
+        <div>
+          <dt>Contracts</dt>
+          <dd>Have no private key of their own. Their risk sits with whoever can change them: an owner, an admin, or the signers of a multisig.</dd>
+        </div>
+        <div>
+          <dt>One practical habit</dt>
+          <dd>Keep savings in a receive-only address that has never signed anything. On EVM chains, the public key appears only when the address signs.</dd>
+        </div>
+        <div>
+          <dt>Not checked yet</dt>
+          <dd>Contract-control points are always 0 in this version, value counts Ethereum ETH only, and HyperEVM is not checked until its public endpoint is verified.</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BAND 6 · TOKEN & OFFICIAL CONTRACTS ===================== -->
+<section class="band" id="token" aria-labelledby="tokenH">
+  <div class="shell-rail">
+    <div class="band-head">
+      <p class="idx-chip"><b data-noi18n>05</b><span>Registry</span></p>
+      <h2 class="h-sec" id="tokenH">Token &amp; official contracts.</h2>
+      <p class="band-sub">The only list of REVEALD addresses. If an address is not published here first, it is not ours.</p>
+    </div>
+    <div class="registry-grid">
+      <div class="reg-col">
+        <p class="idx-chip"><span>Token</span></p>
+        <div id="tokenBody" data-dyn></div>
+      </div>
+      <div class="reg-col" id="contracts" aria-labelledby="contractsH">
+        <p class="idx-chip"><span id="contractsH">Official contracts</span></p>
+        <div id="contractsBody" data-dyn></div>
+      </div>
+    </div>
+    <div class="tfield" id="launchCaGrid" data-scene="launch-ca-grid" aria-hidden="true" data-dyn></div>
+  </div>
+</section>
+</main>
+
+<!-- ===================== BAND 7 · CLOSING LEDGER FOOTER ===================== -->
+<footer class="foot-flip" id="footer">
+  <div class="foot-top">
+    <div>
+      <div class="foot-brand">
+        <span class="mark-glyph" aria-hidden="true"><i></i><i class="hot"></i><i></i><i></i></span>
+        <span class="mark-word" data-noi18n>REVEALD</span>
+      </div>
+      <p class="foot-stmt">Exposure, not a break. A public key is not a stolen key.</p>
+      <p class="foot-prov">Paste only. No wallet connection, no signatures, nothing stored. Every key is rebuilt and checked against the address in open source.</p>
+    </div>
+    <dl class="foot-ledger">
+      <div><dt>Bench</dt><dd><a href="#scan">Scanner</a><a href="#proof">Four-step proof</a></dd></div>
+      <div><dt>Evidence</dt><dd><a href="#exhibits">Exhibits</a><a href="#boards">Exposure boards</a></dd></div>
+      <div><dt>Boundaries</dt><dd><a href="#limits">Written limits</a><a href="docs.html">Full Docs</a></dd></div>
+      <div><dt>Registry</dt><dd><a href="#token">Token</a><a href="#contracts">Official contracts</a></dd></div>
+      <div><dt>Source</dt><dd><a href="crypto.js" target="_blank" rel="noopener" data-noi18n>crypto.js</a><a href="app.js" target="_blank" rel="noopener" data-noi18n>app.js</a><a href="scenes.js" target="_blank" rel="noopener" data-noi18n>scenes.js</a></dd></div>
+      <div id="footSoc" hidden><dt>Elsewhere</dt><dd><a data-soc-foot="x" href="#" target="_blank" rel="noopener noreferrer" hidden data-noi18n>X</a><a data-soc-foot="github" href="#" target="_blank" rel="noopener noreferrer" hidden data-noi18n>GitHub</a><a data-soc-foot="telegram" href="#" target="_blank" rel="noopener noreferrer" hidden data-noi18n>Telegram</a></dd></div>
+      <div><dt>Motion</dt><dd><button class="foot-motion" type="button" id="footMotionBtn" data-dyn>Full / Still</button></dd></div>
+    </dl>
+  </div>
+  <div class="foot-actions">
+    <span>REVEALD · Cryptographic verification bench · paste-only</span>
+    <button class="foot-top-btn" type="button" id="backTopBtn">Back to top ↑</button>
+  </div>
+  <div class="foot-wordmark" aria-hidden="true">
+    <div class="fw-letters" id="footWordmark" data-dyn></div>
+    <p class="fw-cap">
+      <span id="fwCapLeft" data-dyn>Key-derived register mark · awaiting scan</span>
+      <span id="fwCapRight" data-dyn>bytes 00–55 of secp256k1 pubkey · 7 × 8-hex stamps</span>
+    </p>
+  </div>
+</footer>
+
+<script src="crypto.js"></script>
+<script src="sample.js"></script>
+<script src="app.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>

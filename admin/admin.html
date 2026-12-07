@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>REVEALD · Admin console</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121315'/%3E%3Crect x='17' y='6' width='9' height='9' fill='%23e7e8ea'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the console</a>
+
+<!-- Sign in -->
+<main id="main">
+<section class="login" id="loginView">
+  <form class="card" id="loginForm" novalidate>
+    <p class="kicker"><b>ADMIN</b> REVEALD</p>
+    <h1>Sign in to the console</h1>
+    <label for="pw">Admin password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p class="err" id="loginErr" role="alert" hidden></p>
+    <button class="btn ink" type="submit" id="loginBtn">Sign in</button>
+    <p class="hint">Password is stored only as a scrypt hash. Five wrong tries lock this IP for ten minutes.</p>
+  </form>
+</section>
+
+<!-- Console -->
+<section class="console" id="consoleView" hidden>
+  <header class="bar">
+    <div class="bar-in">
+      <p class="brand"><b>REVEALD</b> Admin</p>
+      <span class="chip" id="maintChip" hidden>Maintenance on</span>
+      <span class="chip ghost" id="savedAt"></span>
+      <a class="lnk" id="openSite" href="/" target="_blank" rel="noopener">Open site ↗</a>
+      <button class="lnk" type="button" id="logoutBtn">Log out</button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Console sections">
+      <button role="tab" id="tab-site" aria-controls="p-site" aria-selected="true">Site</button>
+      <button role="tab" id="tab-links" aria-controls="p-links" aria-selected="false" tabindex="-1">Links</button>
+      <button role="tab" id="tab-token" aria-controls="p-token" aria-selected="false" tabindex="-1">Token &amp; contracts</button>
+      <button role="tab" id="tab-system" aria-controls="p-system" aria-selected="false" tabindex="-1">System</button>
+    </nav>
+  </header>
+
+  <div class="wrap">
+    <!-- SITE -->
+    <section class="panel" id="p-site" role="tabpanel" aria-labelledby="tab-site">
+      <h2>Site mode</h2>
+      <div class="maint-box" id="maintBox">
+        <div>
+          <p class="big" id="modeBig">Live</p>
+          <p class="hint" id="modeHint"></p>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Site mode">
+          <button class="btn" type="button" role="radio" data-mode="live">Live</button>
+          <button class="btn" type="button" role="radio" data-mode="development">Development</button>
+          <button class="btn" type="button" role="radio" data-mode="maintenance">Maintenance</button>
+        </div>
+      </div>
+      <label for="maintenanceNote">Maintenance message (optional, shown on the maintenance screen)</label>
+      <input id="maintenanceNote" data-f="maintenanceNote" maxlength="200" placeholder="Back within the hour: endpoint upgrade.">
+      <label for="devNote">Development ribbon message (optional; empty shows the default line in the visitor's language)</label>
+      <input id="devNote" data-f="devNote" maxlength="200" placeholder="Pre-launch build. Scores are real, the token is not live yet.">
+      <label for="notice">Notice bar (optional, a one-line note above every page; leave empty to hide)</label>
+      <input id="notice" data-f="notice" maxlength="200" placeholder="Token address goes live here first. Ignore any other.">
+      <p class="hint">Public pages read these from <code>site-config.js</code>. The notice, maintenance and development messages are shown as written, in English, on every language.</p>
+    </section>
+
+    <!-- LINKS -->
+    <section class="panel" id="p-links" role="tabpanel" aria-labelledby="tab-links" hidden>
+      <h2>Header links</h2>
+      <p class="hint">Each icon appears in the header and footer only when its link is filled. Empty means hidden, never a dead link.</p>
+      <label for="lx">X profile</label>
+      <input id="lx" data-f="links.x" placeholder="https://x.com/yourhandle" inputmode="url">
+      <p class="ferr" data-e="links.x" hidden></p>
+      <label for="lgh">GitHub</label>
+      <input id="lgh" data-f="links.github" placeholder="https://github.com/your-org/reveald" inputmode="url">
+      <p class="ferr" data-e="links.github" hidden></p>
+      <label for="ltg">Telegram</label>
+      <input id="ltg" data-f="links.telegram" placeholder="https://t.me/yourgroup" inputmode="url">
+      <p class="ferr" data-e="links.telegram" hidden></p>
+    </section>
+
+    <!-- TOKEN -->
+    <section class="panel" id="p-token" role="tabpanel" aria-labelledby="tab-token" hidden>
+      <h2>Token</h2>
+      <p class="hint">Paste the contract address once and the Registry section switches from "revealed at launch" to the live address with Copy and Explorer.</p>
+      <div class="row2">
+        <div><label for="tticker">Ticker (without $)</label><input id="tticker" data-f="token.ticker" maxlength="12" placeholder="REVEALD"><p class="ferr" data-e="token.ticker" hidden></p></div>
+        <div><label for="tca">Contract address</label><input id="tca" data-f="token.ca" class="mono" placeholder="0x…"><p class="ferr" data-e="token.ca" hidden></p></div>
+      </div>
+      <div class="row2">
+        <div><label for="tvenue">Venue</label><input id="tvenue" data-f="token.venue" maxlength="40"></div>
+        <div><label for="tnet">Network</label><input id="tnet" data-f="token.network" maxlength="40"></div>
+      </div>
+      <div class="row2">
+        <div><label for="tchain">Chain id</label><input id="tchain" data-f="token.chainId" inputmode="numeric"><p class="ferr" data-e="token.chainId" hidden></p></div>
+        <div><label for="texp">Explorer address URL (the CA is appended)</label><input id="texp" data-f="token.explorerAddressUrl" placeholder="https://explorer…/address/"><p class="ferr" data-e="token.explorerAddressUrl" hidden></p></div>
+      </div>
+      <label for="tlaunch">Venue / launch page</label>
+      <input id="tlaunch" data-f="token.launchUrl" placeholder="https://…"><p class="ferr" data-e="token.launchUrl" hidden></p>
+
+      <h2 class="mt">Official contracts</h2>
+      <p class="hint">The only list of REVEALD addresses. Shown in the Registry with exact 40-hex strips. Up to 12.</p>
+      <ol class="contracts" id="contractList"></ol>
+      <button class="btn" type="button" id="addContract">Add contract</button>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="panel" id="p-system" role="tabpanel" aria-labelledby="tab-system" hidden>
+      <h2>Health</h2>
+      <p class="hint">Real requests from this server to the public site. Larpcheck-style checkers will hit the same endpoints.</p>
+      <dl class="health" id="healthList"></dl>
+      <div class="btns">
+        <button class="btn" type="button" id="healthBtn">Run checks</button>
+        <button class="btn" type="button" id="askTestBtn">Test the explainer (1 real Ask call)</button>
+      </div>
+      <h2 class="mt">Change log</h2>
+      <ol class="log" id="changeLog"></ol>
+      <h2 class="mt">Security notes</h2>
+      <ul class="notes">
+        <li>The admin console runs as its own process; the public scanner server is not modified.</li>
+        <li>Nothing here links from the public site. Keep <code>/admin</code> behind your proxy.</li>
+        <li>Maintenance writes <code>maintenance.on</code> next to the site; nginx can turn that into a real 503 (see DEPLOY notes).</li>
+        <li>Never paste a private key or seed phrase anywhere in this console. It never needs one.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="savebar" id="saveBar" hidden>
+    <p id="saveMsg">Unsaved changes</p>
+    <button class="btn" type="button" id="discardBtn">Discard</button>
+    <button class="btn ink" type="button" id="saveBtn">Save changes</button>
+  </div>
+  <p class="toast" id="toast" role="status" hidden></p>
+</section>
+</main>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

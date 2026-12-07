@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs · REVEALD</title>
+<meta name="description" content="How REVEALD rebuilds a public key from a signature, checks it against the address, scores the exposure, and how to verify any result yourself.">
+<meta name="theme-color" content="#121315">
+<meta property="og:title" content="REVEALD Docs · How we know">
+<meta property="og:description" content="The method, the score formula and its limits, and the recipe to check any result yourself.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121315'/%3E%3Crect x='6' y='6' width='9' height='9' fill='%235d6168'/%3E%3Crect x='17' y='6' width='9' height='9' fill='%23e7e8ea'/%3E%3Crect x='6' y='17' width='9' height='9' fill='%235d6168'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%235d6168'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script src="site-config.js"></script>
+<script src="i18n.js"></script>
+<script src="i18n-static.js"></script>
+<script src="site.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#mainDoc">Skip to the docs</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="index.html" aria-label="REVEALD, back to the scanner">
+      <span class="mark-glyph" aria-hidden="true"><i></i><i class="hot"></i><i></i><i></i></span>
+      <span class="mark-word" data-noi18n>REVEALD</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html#scan">Scanner</a>
+      <a href="index.html#proof">Proof</a>
+      <a href="index.html#exhibits">Exhibits</a>
+      <a href="index.html#boards">Boards</a>
+      <a href="index.html#limits">Limits</a>
+      <a href="index.html#token">Registry</a>
+      <a href="docs.html" aria-current="page">Docs</a>
+    </nav>
+    <div class="top-right">
+      <nav class="soc" id="socLinks" aria-label="REVEALD elsewhere" hidden>
+        <a id="soc-x" href="#" target="_blank" rel="noopener noreferrer" aria-label="REVEALD on X" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a>
+        <a id="soc-github" href="#" target="_blank" rel="noopener noreferrer" aria-label="REVEALD on GitHub" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></a>
+        <a id="soc-telegram" href="#" target="_blank" rel="noopener noreferrer" aria-label="REVEALD on Telegram" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.8 14.2l-.4 4.1-1.6-5 9.9-6.3-7.9 7.2Z"/></svg></a>
+      </nav>
+      <div class="lang" id="langBox">
+        <button class="lang-btn" type="button" id="langBtn" aria-haspopup="dialog" aria-controls="langDialog" aria-label="Language"><span id="langCur" data-noi18n>EN</span></button>
+      </div>
+      <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+    </div>
+  </div>
+</header>
+
+<dialog class="lang-dialog" id="langDialog" aria-labelledby="langTitle">
+  <div class="ld-head">
+    <p class="ld-k" id="langTitle">Language</p>
+    <button type="button" class="ld-x" id="langClose" aria-label="Close">×</button>
+  </div>
+  <div class="ld-list" id="langList" role="group" aria-labelledby="langTitle">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true" data-noi18n><b>English</b><span>EN</span></button>
+    <button type="button" data-lang="ko" lang="ko" aria-pressed="false" data-noi18n><b>한국어</b><span>KO · Korean</span></button>
+    <button type="button" data-lang="ja" lang="ja" aria-pressed="false" data-noi18n><b>日本語</b><span>JA · Japanese</span></button>
+    <button type="button" data-lang="hk" lang="zh-Hant-HK" aria-pressed="false" data-noi18n><b>繁體中文</b><span>HK · Hong Kong</span></button>
+  </div>
+  <p class="ld-note">Facts, numbers, addresses and the score are identical in every language.</p>
+</dialog>
+
+<div class="site-notice" id="siteNotice" role="status" hidden><p data-dyn></p></div>
+
+<div class="drawer" id="mobileDrawer" hidden>
+  <nav class="drawer-links" aria-label="Mobile sections">
+    <a href="index.html#scan"><span>Scanner</span><span class="dn" data-noi18n>00</span></a>
+    <a href="index.html#proof"><span>Four-step proof</span><span class="dn" data-noi18n>01</span></a>
+    <a href="index.html#exhibits"><span>Verification exhibits</span><span class="dn" data-noi18n>02</span></a>
+    <a href="index.html#boards"><span>Exposure boards</span><span class="dn" data-noi18n>03</span></a>
+    <a href="index.html#limits"><span>Written limits</span><span class="dn" data-noi18n>04</span></a>
+    <a href="index.html#token"><span>Token &amp; contracts</span><span class="dn" data-noi18n>05</span></a>
+    <a href="docs.html"><span>Docs</span><span class="dn" data-noi18n>DOC</span></a>
+  </nav>
+  <div class="drawer-foot">
+    <span>Paste only · no wallet connect</span>
+    <button class="btn btn-line" type="button" id="drawerMotionBtn" data-dyn>Motion: full</button>
+  </div>
+</div>
+
+<section class="doc-hero">
+  <p class="idx-chip"><b>DOC</b><span>Methodology &amp; verification</span></p>
+  <h1 class="doc-title">How REVEALD knows, and where it doesn’t.</h1>
+  <p class="doc-lede">Everything REVEALD shows can be rebuilt with public chain data and textbook math. This page is the long form: the method, the score and its weak points, and a live browser recipe to check any result without us.</p>
+  <dl class="doc-spec">
+    <div><dt>Curve</dt><dd>secp256k1 (ECDSA)</dd></div>
+    <div><dt>Address check</dt><dd>last 20 bytes of keccak-256</dd></div>
+    <div><dt>Chains checked</dt><dd>7 EVM (3 key recovery)</dd></div>
+    <div><dt>Trust rule</dt><dd>Paste-only · 0 signatures</dd></div>
+  </dl>
+</section>
+
+<div class="doc-layout" id="mainDoc">
+  <aside class="doc-toc-rail" aria-label="On this page">
+    <p class="doc-toc-k">On this page</p>
+    <ul class="doc-toc" id="docToc">
+      <li><a href="#signature" aria-current="location"><b>01</b><span>Signature to key</span></a></li>
+      <li><a href="#match"><b>02</b><span>The match</span></a></li>
+      <li><a href="#exposed"><b>03</b><span>What “exposed” means</span></a></li>
+      <li><a href="#score"><b>04</b><span>Score &amp; weights</span></a></li>
+      <li><a href="#chains"><b>05</b><span>Chains checked</span></a></li>
+      <li><a href="#verify"><b>06</b><span>Verify it yourself</span></a></li>
+      <li><a href="#live-api"><b>07</b><span>Live API today</span></a></li>
+      <li><a href="#api"><b>08</b><span>Planned API</span></a></li>
+      <li><a href="#faq"><b>09</b><span>FAQ</span></a></li>
+    </ul>
+  </aside>
+
+  <main class="doc-body">
+    <!-- ===== 01 ===== -->
+    <section class="doc-sec" id="signature" aria-labelledby="h1s">
+      <p class="idx-chip"><b>01</b><span>Signature to key</span></p>
+      <h2 id="h1s">How a signature reveals a public key</h2>
+
+      <div class="xb doc-xb" id="docsBoundary">
+        <header class="xb-head"><span class="xb-no" data-noi18n>D.01</span><span class="xb-t">public-key recovery · paste-only sequence</span><button class="exhibit-replay" type="button" data-replay="docs-boundary">Replay</button></header>
+        <div class="xb-vis xb-vis-seq">
+          <div class="seq" id="seqDocs" data-dyn></div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>An EVM account is a key pair on the secp256k1 curve. The private key never leaves the wallet. The public key is a point on the curve, 64 bytes long. The account cannot send anything without signing it.</p>
+        <p>A transaction signature has three parts: <strong>r</strong> and <strong>s</strong>, two 32-byte numbers, and <strong>v</strong>, a small number that says which of two candidate points was used. They are stored on-chain with the transaction, forever.</p>
+        <p>From the signature and the exact bytes that were signed, the public key can be computed. This is a standard property of ECDSA, called public-key recovery, and every Ethereum node uses it to work out who sent a transaction:</p>
+        <ol>
+          <li>Rebuild the signed bytes from the transaction’s fields. Each transaction type has its own layout (legacy, legacy with a chain id, and the typed formats), and the hash of those bytes is the message digest <strong>z</strong>.</li>
+          <li>Take the curve point <strong>R</strong> whose x-coordinate is <strong>r</strong>; <strong>v</strong> picks which of the two possible y-values it has.</li>
+          <li>Compute <strong>Q = r⁻¹ (s·R − z·G)</strong>, where G is the curve’s generator. Q is the public key.</li>
+        </ol>
+        <p>REVEALD runs this in your browser, in the page’s own open source, with no third-party crypto library.</p>
+      </div>
+    </section>
+
+    <!-- ===== 02 ===== -->
+    <section class="doc-sec" id="match" aria-labelledby="h2s">
+      <p class="idx-chip"><b>02</b><span>The match</span></p>
+      <h2 id="h2s">How the match is checked</h2>
+      <div class="prose">
+        <p>An Ethereum address is not chosen. It is <strong>the last 20 bytes of the keccak-256 hash of the public key</strong>: the last 40 hex characters.</p>
+        <p>So after recovery, REVEALD hashes the 64-byte key and compares the last 40 characters to the address you pasted, character by character. If all 40 match, the key is proven to be that address’s key. If even one differs, REVEALD says “no match” and claims nothing: no score, no exposure.</p>
+        <p>The match is the reason the result can be trusted without trusting us. Guessing a key that hashes to a given address is not possible; a match only comes from the real key.</p>
+      </div>
+    </section>
+
+    <!-- ===== 03 ===== -->
+    <section class="doc-sec" id="exposed" aria-labelledby="h3s">
+      <p class="idx-chip"><b>03</b><span>Exposure boundary</span></p>
+      <h2 id="h3s">What “exposed” does and does not mean</h2>
+      <div class="prose">
+        <p><strong>It means:</strong> the public key of this address is published on a public chain, and anyone can rebuild it.</p>
+        <p><strong>It does not mean</strong> the private key is known, that funds are at risk today, or that anything was hacked. Turning a public key into its private key would need a large, error-corrected quantum computer running Shor’s algorithm. None exists today. Exposure is what <em>would</em> be at risk if one ever did.</p>
+        <p><strong>“No signature found” does not mean safe.</strong> It means no transaction was sent from the address on the chains we checked. Signing a message, a permit or a login also reveals the key, and those leave no transaction to find.</p>
+        <p><strong>Contracts have no key of their own.</strong> Their exposure belongs to whoever can change them: an owner, an admin, or the signers of a multisig.</p>
+      </div>
+    </section>
+
+    <!-- ===== 04 ===== -->
+    <section class="doc-sec" id="score" aria-labelledby="h4s">
+      <p class="idx-chip"><b>04</b><span>Scoring formula</span></p>
+      <h2 id="h4s">The score: exact weights, caps and limits</h2>
+      <div class="prose">
+        <p>The score is a sum of five parts, each computed only from facts printed under it. It runs from 0 to 100.</p>
+      </div>
+
+      <div style="max-width:760px;margin:14px 0 20px">
+        <div class="score-bar" id="docsScoreBar" style="max-width:none" aria-hidden="true"></div>
+        <p class="score-bar-k mono">Maximum 100 points: 40 public key · 25 value · 15 time · 10 reach · 10 controls (0 in this version)</p>
+      </div>
+
+      <table class="tbl">
+        <thead><tr><th scope="col">Part</th><th scope="col">Points</th><th scope="col">How it is computed</th><th scope="col">Cap</th></tr></thead>
+        <tbody>
+          <tr><td>Public key</td><td class="mono">40</td><td>Given once the key is rebuilt and matched, or a signature is found on any chain checked</td><td class="mono">40</td></tr>
+          <tr><td>Value behind it</td><td class="mono">0–25</td><td class="mono">round(25 × min(1, log10(1 + ETH) / 3))</td><td>full at 999 ETH</td></tr>
+          <tr><td>Time exposed</td><td class="mono">0–15</td><td class="mono">round(15 × min(1, days / 1825))</td><td>full at 5 years</td></tr>
+          <tr><td>Reach</td><td class="mono">0–10</td><td>2 per chain with a signature, capped at 10 (7 checked)</td><td class="mono">10</td></tr>
+          <tr><td>Controls contracts</td><td class="mono">0 or 10</td><td>Not checked in this version, so always 0 today</td><td class="mono">10</td></tr>
+        </tbody>
+      </table>
+
+      <div class="prose">
+        <p>No signature found scores <strong>0</strong>. A contract is not scored directly. A mismatch is not scored at all.</p>
+      </div>
+
+      <div class="doc-callout">
+        <h3>Known limits of the score</h3>
+        <ul>
+          <li><strong>Scores bunch together.</strong> 40 points come from being exposed at all, and an active wallet quickly collects most of the time and reach points. Many active wallets therefore land close to each other, and the score separates them mostly by value. This is a known weakness of the current weights.</li>
+          <li><strong>Value is Ethereum-only and in ETH.</strong> Tokens and balances on other chains are not counted yet.</li>
+          <li><strong>Time starts at the first transaction we can see,</strong> not at the first signature of any kind. Off-chain signatures can be older.</li>
+          <li><strong>Contract control is not detected yet,</strong> so the last part is 0 for everyone today.</li>
+          <li>The score measures exposure, not likelihood of loss. It says nothing about when, or whether, a quantum computer arrives.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== 05 ===== -->
+    <section class="doc-sec" id="chains" aria-labelledby="h5s">
+      <p class="idx-chip"><b>05</b><span>Network scope</span></p>
+      <h2 id="h5s">Chains checked</h2>
+      <table class="tbl">
+        <thead><tr><th scope="col">Chain</th><th scope="col">Chain ID</th><th scope="col">Key recovery</th><th scope="col">What is read</th></tr></thead>
+        <tbody>
+          <tr><td>Ethereum</td><td class="mono">1</td><td class="mono">Yes</td><td>Transaction count, balance, contract code, outgoing transactions, and signature recovery</td></tr>
+          <tr><td>Robinhood Chain</td><td class="mono">4663</td><td class="mono">Yes</td><td>Transaction count, contract code, outgoing transactions, and signature recovery</td></tr>
+          <tr><td>Elysium</td><td class="mono">99901</td><td class="mono">Yes</td><td>Transaction count, contract code, outgoing transactions, and signature recovery</td></tr>
+          <tr><td>Arbitrum One</td><td class="mono">42161</td><td class="mono">Nonce only</td><td>Transaction count (reach)</td></tr>
+          <tr><td>Base</td><td class="mono">8453</td><td class="mono">Nonce only</td><td>Transaction count (reach)</td></tr>
+          <tr><td>OP Mainnet</td><td class="mono">10</td><td class="mono">Nonce only</td><td>Transaction count (reach)</td></tr>
+          <tr><td>Polygon</td><td class="mono">137</td><td class="mono">Nonce only</td><td>Transaction count (reach)</td></tr>
+          <tr><td>HyperEVM</td><td class="mono">—</td><td class="mono">Not yet</td><td>Not checked yet; added once its public endpoint is verified</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <p>A transaction count above zero means the address has signed at least one transaction on that chain, so its key is public there. Keys are rebuilt from outgoing transactions on Ethereum, Robinhood Chain and Elysium in this version.</p>
+        <p>Everything is read from public chain endpoints and nothing is stored.</p>
+      </div>
+    </section>
+
+    <!-- ===== 06 ===== -->
+    <section class="doc-sec" id="verify" aria-labelledby="h6s">
+      <p class="idx-chip"><b>06</b><span>Independent proof</span></p>
+      <h2 id="h6s">Verify any result yourself</h2>
+      <div class="prose">
+        <h3>With a block explorer and any secp256k1 tool</h3>
+        <ol>
+          <li>Open the address on a block explorer and pick any transaction it <strong>sent</strong>.</li>
+          <li>Get that transaction’s raw fields and its <strong>r</strong>, <strong>s</strong>, <strong>v</strong>. Explorers show them, or ask any public endpoint with <span class="mono-in">eth_getTransactionByHash</span>.</li>
+          <li>Rebuild the signed bytes for that transaction type and hash them with keccak-256. That is <strong>z</strong>.</li>
+          <li>Recover the public key from (z, r, s, v) with any secp256k1 library.</li>
+          <li>Hash the 64-byte key with keccak-256. The last 40 characters must equal the address.</li>
+        </ol>
+        <h3>Or run it live in your browser console</h3>
+        <p>This page ships the exact same <span class="mono-in">crypto.js</span> the scanner uses. Open the browser console here and run:</p>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span>browser console recipe · crypto.js (window.RVC)</span>
+          <button class="exhibit-replay" type="button" id="copyRecipeBtn">Copy snippet</button>
+        </div>
+<pre class="code" id="recipeCode" data-noi18n><span class="c">// any sent transaction, from any public endpoint for that chain</span>
+const res = await fetch("&lt;public endpoint&gt;", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ jsonrpc: "2.0", id: 1,
+    method: "eth_getTransactionByHash", params: ["&lt;tx hash&gt;"] }),
+});
+const tx = (await res.json()).result;
+RVC.proveTransaction(tx);   <span class="c">// → { pub, keyHash, derived, matches }</span></pre>
+      </div>
+
+      <div class="prose">
+        <h3>Live RPC verifier: worked sample transaction</h3>
+        <p>Computed in your browser from the real Ethereum sample transaction right now. Labelled SIMULATION on the main page because its balance is a snapshot.</p>
+      </div>
+
+      <!-- api-request-inspector remake -->
+      <div class="rpc-box" id="docsRpcBox">
+        <div class="rpc-bar">
+          <span><strong>RPC INSPECTOR</strong> · eth_getTransactionByHash → RVC.proveTransaction(tx)</span>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span id="rpcTiming" data-dyn>ready</span>
+            <button class="btn btn-line" type="button" id="rerunRvcBtn">Re-run in browser</button>
+          </div>
+        </div>
+        <div class="rpc-grid">
+          <div class="rpc-pane">
+            <p class="rpc-pane-k">Input · raw transaction fields</p>
+            <dl class="ex">
+              <div><dt>method</dt><dd data-noi18n>eth_getTransactionByHash</dd></div>
+              <div><dt>transaction</dt><dd class="m" data-k="tx" data-dyn>·</dd></div>
+              <div><dt>block</dt><dd class="m" data-k="block" data-dyn>·</dd></div>
+              <div><dt data-noi18n>r</dt><dd class="m" data-k="r" data-dyn>·</dd></div>
+              <div><dt data-noi18n>s</dt><dd class="m" data-k="s" data-dyn>·</dd></div>
+              <div><dt data-noi18n>v</dt><dd class="m" data-k="v" data-dyn>·</dd></div>
+            </dl>
+          </div>
+          <div class="rpc-pane">
+            <p class="rpc-pane-k">Output · computed locally by crypto.js</p>
+            <dl class="ex">
+              <div><dt>signed digest z</dt><dd class="m" data-k="digest" data-dyn>·</dd></div>
+              <div><dt>public key (x‖y)</dt><dd class="m" data-k="pub" data-dyn>·</dd></div>
+              <div><dt data-noi18n>keccak-256</dt><dd class="m" data-k="keccak" data-dyn>·</dd></div>
+              <div><dt>its last 40</dt><dd class="m" data-k="last40" data-dyn>·</dd></div>
+              <div><dt>the address</dt><dd class="m" data-k="addr" data-dyn>·</dd></div>
+              <div><dt>result</dt><dd class="m" data-k="status" data-dyn>·</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="rpc-portrait">
+          <div class="rpc-portrait-k">
+            <p class="rpc-pane-k">Key portrait · 512 bits of the rebuilt key</p>
+            <p class="mono" id="docsPortraitCap" data-dyn>·</p>
+          </div>
+          <canvas class="dots" id="cvDocsPortrait" aria-hidden="true"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 07 LIVE TODAY ===== -->
+    <section class="doc-sec" id="live-api" aria-labelledby="h7l">
+      <p class="idx-chip"><b data-noi18n>07</b><span>Live today</span></p>
+      <h2 id="h7l">The two endpoints that answer now</h2>
+      <div class="prose">
+        <p>The scanner page calls these itself, so anything it shows can be fetched raw and checked with your own tools. Nothing is stored, and no key or signature is ever requested.</p>
+      </div>
+      <table class="tbl">
+        <thead><tr><th scope="col">Endpoint</th><th scope="col">Body</th><th scope="col">Returns</th><th scope="col">Limit</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" data-noi18n>POST /api/scan</td><td class="mono" data-noi18n>{ "address": "0x…" }</td><td>Chains checked and their transaction counts, first signed transaction, the rebuilt key, the 40-character match, the score and its parts</td><td class="mono">20 / min per IP</td></tr>
+          <tr><td class="mono" data-noi18n>POST /api/ask</td><td class="mono" data-noi18n>{ "question": "…", "scan": {…} }</td><td>A plain answer grounded in these Docs and the scan facts sent with it, or 503 with the “unavailable” line when the explainer is offline</td><td class="mono">12 / min per IP</td></tr>
+        </tbody>
+      </table>
+      <div class="code-wrap">
+        <div class="code-bar"><span>try it · any terminal</span><button class="exhibit-replay" type="button" id="copyCurlBtn">Copy snippet</button></div>
+<pre class="code" id="curlCode" data-noi18n>curl -s -X POST https://<span id="curlHost">this-site</span>/api/scan \
+  -H "content-type: application/json" \
+  -d '{"address":"0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"}'</pre>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>real response, read 4 Dec 2026 · trimmed</span><span data-noi18n>200 OK</span></div>
+<pre class="code" data-noi18n>{
+  "kind": "exposed",
+  "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+  "tx": { "hash": "0x6ff0860e…21ea074", "block": 318528, "date": "1 Oct 2015", "chain": "Ethereum" },
+  "daysExposed": 4081,
+  "chainsChecked": 7,
+  "chainsSignedOn": ["Ethereum", "Robinhood Chain", "Arbitrum One", "Base", "OP Mainnet", "Polygon"],
+  "proof": { "sig": "…", "pub": "e95ba0b7…", "keyHash": "…", "derived": "d8da6bf2…", "matches": true },
+  "score": { "total": 72, "parts": [40, 7, 15, 10, 0] }
+}</pre>
+      </div>
+      <div class="prose">
+        <p>Recompute the match from that response yourself: hash the 64-byte <strong>pub</strong> with keccak-256 and compare its last 40 characters to the address. The browser recipe in section 06 does exactly that.</p>
+      </div>
+    </section>
+
+    <!-- ===== 08 ===== -->
+    <section class="doc-sec" id="api" aria-labelledby="h7s">
+      <p class="idx-chip"><b>08</b><span>Future surface</span></p>
+      <h2 id="h7s"><span class="planned">PLANNED</span>Public API</h2>
+      <div class="prose">
+        <p><strong>Not built. Nothing below responds today.</strong> This is the shape we intend, published so it can be criticised before it exists.</p>
+      </div>
+      <div class="code-wrap">
+        <div class="code-bar"><span>PLANNED · not live</span><span>draft v1 shape</span></div>
+<pre class="code" data-noi18n><span class="c">PLANNED · not live</span>
+GET /v1/scan/{address}        <span class="c">facts, the rebuilt key, the match, the score and its sum</span>
+GET /v1/boards/contracts      <span class="c">who can change each contract, signer keys public, score</span>
+GET /v1/boards/wallets        <span class="c">large and public wallets only</span></pre>
+      </div>
+      <div class="prose">
+        <p>The same rules will apply: every number comes with the facts it was computed from, and a mismatch returns no score.</p>
+      </div>
+    </section>
+
+    <!-- ===== 08 ===== -->
+    <section class="doc-sec" id="faq" aria-labelledby="h8s">
+      <p class="idx-chip"><b>09</b><span>Weakest points first</span></p>
+      <h2 id="h8s">Questions, answered.</h2>
+
+      <div class="faq-search-row">
+        <label class="faq-search-k" for="faqSearch">Filter</label>
+        <input class="faq-search-in" id="faqSearch" type="search" placeholder="Search the questions (quantum, safe, wallet, stored…)" autocomplete="off">
+        <span class="faq-count" id="faqCount" data-noi18n>7 / 7</span>
+      </div>
+
+      <div class="faq-list" id="faqList">
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="true">
+            <span>When will quantum computers break these keys?</span>
+            <span class="faq-ico" aria-hidden="true">×</span>
+          </button>
+          <div class="faq-ans">Nobody knows. Published timelines are estimates, and serious estimates disagree by many years. REVEALD does not predict a date and does not depend on one.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            <span>Does “exposed” mean my funds are at risk now?</span>
+            <span class="faq-ico" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-ans" hidden>No. Exposure is not a break. No computer today can derive a private key from a public one. The score measures what would be at risk if one ever could.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            <span>Why do the boards list only some addresses?</span>
+            <span class="faq-ico" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-ans" hidden>The boards list public addresses only: contracts, and large, public or labelled wallets. They do not publish a list of private individuals. Until launch the rows are labelled samples.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            <span>Why does a receive-only address score 0?</span>
+            <span class="faq-ico" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-ans" hidden>By design. With no signature on the chains checked, there is no key to rebuild and nothing to score. That is not proof of safety: a signed message or permit elsewhere could still have published the key.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            <span>Can a scan be wrong?</span>
+            <span class="faq-ico" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-ans" hidden>If the rebuilt key does not produce the address, the page says “no match” and claims nothing. If a chain doesn’t answer, nothing is concluded. What a scan cannot see are signatures made outside transactions.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            <span>Why is there no “connect wallet”?</span>
+            <span class="faq-ico" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-ans" hidden>Signing anything reveals the key. A scanner that asked you to sign would publish the very thing it measures. You paste an address; that is all.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            <span>Is my scan stored?</span>
+            <span class="faq-ico" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-ans" hidden>No. Public chain data is read on demand and nothing is stored.</div>
+        </div>
+      </div>
+      <p class="faq-empty" id="faqEmpty" hidden>No question matches that filter. Try “quantum”, “score”, “wallet”, or open Ask REVEALD on the scanner page.</p>
+
+      <div class="doc-cta">
+        <p>Want to test an address or ask about a specific scan result?</p>
+        <a class="btn btn-ink" href="index.html#scan">Open Scanner &amp; Ask REVEALD</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Single light polarity-flip footer (identical component reused across pages) -->
+<footer class="foot-flip" id="footer">
+  <div class="foot-top">
+    <div>
+      <div class="foot-brand">
+        <span class="mark-glyph" aria-hidden="true"><i></i><i class="hot"></i><i></i><i></i></span>
+        <span class="mark-word">REVEALD</span>
+      </div>
+      <p class="foot-stmt">Exposure, not a break. A public key is not a stolen key.</p>
+      <p class="foot-prov">Paste only. No wallet connection, no signatures, nothing stored. Every key is rebuilt and checked against the address in open source.</p>
+    </div>
+
+    <dl class="foot-ledger">
+      <div><dt>Bench</dt><dd><a href="index.html#scan">Scanner</a><a href="index.html#proof">Four-step proof</a></dd></div>
+      <div><dt>Evidence</dt><dd><a href="index.html#exhibits">Exhibits</a><a href="index.html#boards">Exposure boards</a></dd></div>
+      <div><dt>Boundaries</dt><dd><a href="index.html#limits">Written limits</a><a href="docs.html">Full Docs</a></dd></div>
+      <div><dt>Registry</dt><dd><a href="index.html#token">Token</a><a href="index.html#contracts">Official contracts</a></dd></div>
+      <div><dt>Source</dt><dd><a href="crypto.js" target="_blank" rel="noopener" data-noi18n>crypto.js</a><a href="app.js" target="_blank" rel="noopener" data-noi18n>app.js</a><a href="scenes.js" target="_blank" rel="noopener" data-noi18n>scenes.js</a></dd></div>
+      <div id="footSoc" hidden><dt>Elsewhere</dt><dd><a data-soc-foot="x" href="#" target="_blank" rel="noopener noreferrer" hidden data-noi18n>X</a><a data-soc-foot="github" href="#" target="_blank" rel="noopener noreferrer" hidden data-noi18n>GitHub</a><a data-soc-foot="telegram" href="#" target="_blank" rel="noopener noreferrer" hidden data-noi18n>Telegram</a></dd></div>
+      <div><dt>Motion</dt><dd><button class="foot-motion" type="button" id="footMotionBtn" data-dyn>Full / Still</button></dd></div>
+    </dl>
+  </div>
+
+  <div class="foot-actions">
+    <span>REVEALD · Cryptographic verification bench · paste-only</span>
+    <button class="foot-top-btn" type="button" id="backTopBtn">Back to top ↑</button>
+  </div>
+
+  <div class="foot-wordmark" aria-hidden="true">
+    <div class="fw-letters" id="footWordmark" data-dyn></div>
+    <p class="fw-cap">
+      <span id="fwCapLeft" data-dyn>Key-derived register mark · sample key</span>
+      <span id="fwCapRight" data-dyn>secp256k1 · keccak-256 · 40-hex match</span>
+    </p>
+  </div>
+</footer>
+
+<script src="crypto.js"></script>
+<script src="sample.js"></script>
+<script src="docs.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>
